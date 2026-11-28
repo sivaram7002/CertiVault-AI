@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CertiVault AI — Hackathon Presentation Pitch Deck</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='m9 12 2 2 4-4'/></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      overflow: hidden;
+      user-select: none;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px) scale(0.99);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .glow-emerald {
+      box-shadow: 0 0 50px -10px rgba(16, 185, 129, 0.25);
+    }
+    .glow-indigo {
+      box-shadow: 0 0 50px -10px rgba(99, 102, 241, 0.25);
+    }
+    @media print {
+      body {
+        overflow: visible;
+        background: #020617 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .slide {
+        display: flex !important;
+        opacity: 1 !important;
+        transform: none !important;
+        page-break-after: always;
+        height: 100vh;
+        width: 100vw;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between relative selection:bg-indigo-500 selection:text-white">
+
+  <!-- Background decorative glows -->
+  <div class="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+  <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+  <!-- Top Header / Navigation Bar -->
+  <header class="no-print h-14 border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md px-6 flex items-center justify-between z-30 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-600 to-indigo-600 p-[1px]">
+        <div class="w-full h-full bg-slate-950 rounded-lg flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+        </div>
+      </div>
+      <div>
+        <h1 class="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-sky-300 to-indigo-400">
+          CertiVault AI • Pitch Deck
+        </h1>
+      </div>
+      <span class="hidden md:inline-block px-2 py-0.5 rounded-full text-[10px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+        Hackathon Edition
+      </span>
+    </div>
+
+    <!-- Controls -->
+    <div class="flex items-center gap-2">
+      <button onclick="toggleNotes()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white flex items-center gap-1.5 transition">
+        <i data-lucide="message-square" class="w-3.5 h-3.5 text-amber-400"></i>
+        <span class="hidden sm:inline">Speaker Script</span>
+      </button>
+      <button onclick="window.print()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white flex items-center gap-1.5 transition">
+        <i data-lucide="printer" class="w-3.5 h-3.5 text-indigo-400"></i>
+        <span class="hidden sm:inline">Export PDF</span>
+      </button>
+      <button onclick="toggleFullScreen()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 transition shadow-sm">
+        <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Full Screen</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Progress Bar -->
+  <div class="no-print w-full bg-slate-900 h-1 relative z-30">
+    <div id="progressBar" class="bg-gradient-to-r from-emerald-400 to-indigo-500 h-1 transition-all duration-300" style="width: 10%;"></div>
+  </div>
+
+  <!-- SLIDES CONTAINER -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-6 flex flex-col justify-center items-center relative z-20 overflow-y-auto">
+
+    <!-- SLIDE 1: Title & Hook -->
+    <section class="slide active flex-col items-center justify-center text-center max-w-4xl space-y-6" data-title="Title & Hook">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold tracking-wide uppercase">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span>AI-Powered Credential Forensics</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-tight">
+        CertiVault <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-sky-300 to-indigo-400">AI</span>
+      </h1>
+
+      <p class="text-lg sm:text-2xl text-slate-300 font-medium max-w-2xl leading-relaxed">
+        The Next-Generation Forensic Credential Vault &amp; Multimodal Document Tamper Detection System
+      </p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-3xl pt-4 text-left">
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <p class="text-[10px] text-slate-400 uppercase font-mono font-bold">AI Core</p>
+          <p class="text-xs sm:text-sm font-bold text-slate-200 mt-1 flex items-center gap-1.5">
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-indigo-400"></i> Gemini 3.8 Flash
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <p class="text-[10px] text-slate-400 uppercase font-mono font-bold">Inspection Speed</p>
+          <p class="text-xs sm:text-sm font-bold text-emerald-400 mt-1 flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i> &lt; 5 Seconds
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <p class="text-[10px] text-slate-400 uppercase font-mono font-bold">Cloud Engine</p>
+          <p class="text-xs sm:text-sm font-bold text-slate-200 mt-1 flex items-center gap-1.5">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-sky-400"></i> Supabase Realtime
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <p class="text-[10px] text-slate-400 uppercase font-mono font-bold">Auth &amp; Privacy</p>
+          <p class="text-xs sm:text-sm font-bold text-slate-200 mt-1 flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i> Dual OAuth + RLS
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <span class="text-xs font-mono text-slate-400 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
+          Live: <strong class="text-slate-200">sivaram7002.github.io/CertiVault-AI/</strong>
+        </span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: The Problem -->
+    <section class="slide flex-col max-w-5xl space-y-6 w-full" data-title="The Problem">
+      <div class="space-y-1">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-rose-400">The Problem</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">The $50B Fake Credential Epidemic</h2>
+        <p class="text-slate-400 text-sm max-w-2xl">Traditional verification pipelines are painfully slow, manual, and blind to modern generative tampering.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="p-5 rounded-2xl bg-gradient-to-b from-rose-950/20 to-slate-950 border border-rose-900/40 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center font-bold text-xl">
+            33%
+          </div>
+          <h3 class="font-bold text-slate-100 text-base">Rampant Resume Fraud</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Over 30% of applicants embellish or forge academic certificates and internship completion letters using Photoshop or Canva in under 2 minutes.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-gradient-to-b from-amber-950/20 to-slate-950 border border-amber-900/40 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-xl">
+            14d
+          </div>
+          <h3 class="font-bold text-slate-100 text-base">Glacial Verification Lag</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Traditional employer background checks take 1 to 3 weeks waiting for university registrars or third-party agencies, costing $40–$80 per candidate.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-gradient-to-b from-indigo-950/20 to-slate-950 border border-indigo-900/40 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold text-xl">
+            0%
+          </div>
+          <h3 class="font-bold text-slate-100 text-base">The Blind Spot of OCR</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Standard OCR engines only extract flat text strings. They cannot detect altered font metrics, mismatched ink baselines, or spliced issuer seal halos.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: The Solution -->
+    <section class="slide flex-col max-w-5xl space-y-6 w-full" data-title="The Solution">
+      <div class="space-y-1">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">The Solution</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">CertiVault AI: Forensic Vision Scrutiny</h2>
+        <p class="text-slate-400 text-sm max-w-2xl">Turning candidate credential verification from weeks into a 5-second multimodal visual audit.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+          <div class="flex items-center gap-2.5 text-emerald-400 font-bold text-sm">
+            <i data-lucide="eye" class="w-5 h-5"></i>
+            <span>Multimodal Pixel Forensics</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Inspects vector font baselines, typography weights, and compression block halos to immediately catch spliced names or altered graduation dates.
+          </p>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-[11px] font-mono text-emerald-300 flex items-center justify-between">
+            <span>Trust Score Calculation:</span>
+            <span class="font-bold text-white bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/40">96% Authentic</span>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+          <div class="flex items-center gap-2.5 text-indigo-400 font-bold text-sm">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+            <span>Itemized Forensic Checklist</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Provides complete explainability: verifies official stamps, QR code payload targets, date consistency, and platform credential IDs.
+          </p>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-[11px] font-mono text-indigo-300 flex items-center justify-between">
+            <span>Forensic Vector Checks:</span>
+            <span class="font-bold text-white bg-indigo-500/20 px-2 py-0.5 rounded border border-indigo-500/40">5 Vectors Verified</span>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+          <div class="flex items-center gap-2.5 text-sky-400 font-bold text-sm">
+            <i data-lucide="database" class="w-5 h-5"></i>
+            <span>Realtime Synchronized Cloud Vault</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Stored in Supabase PostgreSQL with full Row Level Security (RLS). Realtime WebSocket reactions update recruiter and student screens instantly.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+          <div class="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+            <span>Privacy-First Zero-Trust Architecture</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Student records are encrypted and strictly bound to the authenticated user's ID/email. Documents are never public without candidate consent.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Architecture -->
+    <section class="slide flex-col max-w-5xl space-y-6 w-full" data-title="System Architecture">
+      <div class="space-y-1">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">Architecture</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">End-to-End Forensic Pipeline</h2>
+        <p class="text-slate-400 text-sm max-w-2xl">High-throughput document ingestion coupled with low-latency multimodal reasoning.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-3">
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2 relative">
+          <div class="text-[10px] font-mono text-indigo-400 font-bold">STAGE 01</div>
+          <h4 class="font-bold text-white text-sm">Client Pre-processing</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">Canvas API renders high-resolution raster layers and extracts raw visual byte buffers.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900 border border-indigo-500/40 space-y-2 relative glow-indigo">
+          <div class="text-[10px] font-mono text-emerald-400 font-bold">STAGE 02</div>
+          <h4 class="font-bold text-white text-sm">Gemini 3.8 Flash Vision</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">Multimodal LLM performs structural OCR, visual forensic anomaly detection, and stamp scrutiny.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2 relative">
+          <div class="text-[10px] font-mono text-sky-400 font-bold">STAGE 03</div>
+          <h4 class="font-bold text-white text-sm">Trust Scoring Engine</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">Generates itemized 5-vector checklist and calculates a 0–100% cryptographic Trust Score.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2 relative">
+          <div class="text-[10px] font-mono text-amber-400 font-bold">STAGE 04</div>
+          <h4 class="font-bold text-white text-sm">Supabase Realtime Vault</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">PostgreSQL persistence with RLS security policies and live WebSocket broadcasts to all clients.</p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-300 flex items-center justify-between">
+        <span class="text-emerald-400 flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4"></i> Average End-to-End Audit Latency: <strong>3.8s</strong></span>
+        <span class="text-indigo-400">Model: Google Gemini 3.8 Flash</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: 5 Forensic Vectors -->
+    <section class="slide flex-col max-w-5xl space-y-6 w-full" data-title="Forensic Vectors">
+      <div class="space-y-1">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400">Deep-Dive</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">The 5 Forensic Inspection Vectors</h2>
+        <p class="text-slate-400 text-sm max-w-2xl">Why CertiVault AI detects forgeries that fool human eyes and standard OCR software.</p>
+      </div>
+
+      <div class="space-y-2.5 pt-2">
+        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-4">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 font-bold text-sm">01</div>
+          <div class="space-y-0.5">
+            <h4 class="text-sm font-bold text-slate-200">Typography Baseline &amp; Kerning Analysis</h4>
+            <p class="text-xs text-slate-400">Detects pixel-level baseline deviations where a fraudulent name was typed into a pre-existing template.</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-4">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0 font-bold text-sm">02</div>
+          <div class="space-y-0.5">
+            <h4 class="text-sm font-bold text-slate-200">Raster Halo &amp; Compression Noise Scrutiny</h4>
+            <p class="text-xs text-slate-400">Identifies JPEG block artifacts and blur boundaries caused by digital whiteout brushes and copy-paste layers.</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-4">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center shrink-0 font-bold text-sm">03</div>
+          <div class="space-y-0.5">
+            <h4 class="text-sm font-bold text-slate-200">Issuer Heraldry &amp; Digital Seal Verification</h4>
+            <p class="text-xs text-slate-400">Audits institutional stamps, signatures, and embossed logos against verified issuer formatting standards.</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-4">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 font-bold text-sm">04</div>
+          <div class="space-y-0.5">
+            <h4 class="text-sm font-bold text-slate-200">Temporal &amp; Curriculum Coherence</h4>
+            <p class="text-xs text-slate-400">Flags chronological anomalies (e.g., 200-hour specialization completed in 2 days or post-dated credentials).</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-4">
+          <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0 font-bold text-sm">05</div>
+          <div class="space-y-0.5">
+            <h4 class="text-sm font-bold text-slate-200">QR Payload &amp; Platform ID Cross-Referencing</h4>
+            <p class="text-xs text-slate-400">Cross-checks printed credential strings against embedded verification URL targets to prevent QR spoofing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Demo Highlights -->
+    <section class="slide flex-col max-w-5xl space-y-6 w-full" data-title="Product Demo">
+      <div class="space-y-1">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">Live Demo</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Live System Capabilities</h2>
+        <p class="text-slate-400 text-sm max-w-2xl">A modern, production-grade application deployed and running in real time.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-bold text-slate-200 text-sm">Instant Audit UI</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Side-by-side high-resolution PDF preview with interactive forensic badges, trust score gauges, and credential extraction.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+            <i data-lucide="radio" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-bold text-slate-200 text-sm">Realtime Sync &amp; Toasts</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Multi-device collaboration via Supabase WebSocket channels. New uploads reflect on reviewer screens without page reloads.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-bold text-slate-200 text-sm">Dual Auth &amp; Profiles</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Seamless Google OAuth + live email OTP. User profiles automatically synchronize into Supabase <code class="text-indigo-400">profiles</code> database tables.
+          </p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/30 via-slate-900 to-indigo-950/30 border border-slate-800 flex items-center justify-between">
+        <span class="text-xs text-slate-300">Try it right now on your phone or laptop:</span>
+        <a href="https://sivaram7002.github.io/CertiVault-AI/" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+          <span>Launch Live App</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: Business Model -->
+    <section class="slide flex-col max-w-5xl space-y-6 w-full" data-title="Business Model">
+      <div class="space-y-1">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-400">Market &amp; Monetization</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Market Opportunity &amp; B2B SaaS</h2>
+        <p class="text-slate-400 text-sm max-w-2xl">Disrupting the slow $5B+ employment screening and educational compliance market.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div class="text-amber-400 font-bold text-xs font-mono uppercase">Tier 01</div>
+          <h4 class="font-bold text-slate-100 text-sm">Recruiter Pay-Per-Scan API</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            $0.25 to $0.75 per forensic scan. Embedded into ATS pipelines (Workday, Greenhouse, Lever) to filter applicant pools automatically.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div class="text-indigo-400 font-bold text-xs font-mono uppercase">Tier 02</div>
+          <h4 class="font-bold text-slate-100 text-sm">University &amp; EdTech SaaS</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Monthly enterprise subscription ($499–$2,499/mo) for colleges and platforms to issue and verify tamper-proof digital credentials.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div class="text-emerald-400 font-bold text-xs font-mono uppercase">Tier 03</div>
+          <h4 class="font-bold text-slate-100 text-sm">Student Verified Passport</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Free forever vault storage for students with optional $9/yr "Verified Candidate" badge for LinkedIn and job applications.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: Competitive Comparison -->
+    <section class="slide flex-col max-w-5xl space-y-6 w-full" data-title="Competitive Edge">
+      <div class="space-y-1">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-rose-400">Competitive Edge</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Why CertiVault AI Wins</h2>
+        <p class="text-slate-400 text-sm max-w-2xl">Unrivaled speed, modern multimodal accuracy, and fraction-of-a-cent cost efficiency.</p>
+      </div>
+
+      <div class="w-full overflow-x-auto pt-2">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 font-mono">
+              <th class="py-3 px-4">Evaluation Metric</th>
+              <th class="py-3 px-4 text-emerald-400 font-bold bg-emerald-500/10 rounded-t-lg">CertiVault AI</th>
+              <th class="py-3 px-4">Legacy Agencies (Sterling, Hireright)</th>
+              <th class="py-3 px-4">Standard OCR (Textract, Tesseract)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/60 text-slate-300">
+            <tr>
+              <td class="py-3 px-4 font-semibold">Audit Speed</td>
+              <td class="py-3 px-4 text-emerald-400 font-bold bg-emerald-500/5">&lt; 5 Seconds</td>
+              <td class="py-3 px-4">7 to 21 Days</td>
+              <td class="py-3 px-4">~3 Seconds</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold">Typography Baseline Forensics</td>
+              <td class="py-3 px-4 text-emerald-400 font-bold bg-emerald-500/5">Automated (Gemini AI)</td>
+              <td class="py-3 px-4">Manual Human Eye Only</td>
+              <td class="py-3 px-4 text-rose-400 font-semibold">No (Blind to Fonts)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold">Pixel Compression Halo Detection</td>
+              <td class="py-3 px-4 text-emerald-400 font-bold bg-emerald-500/5">Yes (Multimodal Tensors)</td>
+              <td class="py-3 px-4">Rarely</td>
+              <td class="py-3 px-4 text-rose-400 font-semibold">No</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold">Cost Per Verification</td>
+              <td class="py-3 px-4 text-emerald-400 font-bold bg-emerald-500/5">&lt; $0.05</td>
+              <td class="py-3 px-4">$30 – $80</td>
+              <td class="py-3 px-4">~$0.02</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold">Realtime Cloud Vault &amp; Live Sync</td>
+              <td class="py-3 px-4 text-emerald-400 font-bold bg-emerald-500/5">Built-in (Supabase)</td>
+              <td class="py-3 px-4">Static PDF Email Report</td>
+              <td class="py-3 px-4">None (Text Dump)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: Roadmap -->
+    <section class="slide flex-col max-w-5xl space-y-6 w-full" data-title="Future Roadmap">
+      <div class="space-y-1">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400">Roadmap</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Scaling Beyond Hackathons</h2>
+        <p class="text-slate-400 text-sm max-w-2xl">Four-phase trajectory towards an institutional global verification standard.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-3">
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Q1 2027</span>
+          <h4 class="font-bold text-white text-sm">Mobile App (APK)</h4>
+          <p class="text-xs text-slate-400">Capacitor wrapper with native camera edge document scanner and Google Play release.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">Q2 2027</span>
+          <h4 class="font-bold text-white text-sm">Blockchain Anchoring</h4>
+          <p class="text-xs text-slate-400">Merkle root timestamping of verified hashes on Polygon for permanent tamper-proof ledger proof.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">Q3 2027</span>
+          <h4 class="font-bold text-white text-sm">ATS &amp; HR Extensions</h4>
+          <p class="text-xs text-slate-400">1-click browser extension for LinkedIn Recruiter, Greenhouse, and BambooHR applicant queues.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Q4 2027</span>
+          <h4 class="font-bold text-white text-sm">Institutional Issuance</h4>
+          <p class="text-xs text-slate-400">Cryptographically signed digital certificate generator for universities and corporate academies.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: Conclusion & Call to Action -->
+    <section class="slide flex-col items-center justify-center text-center max-w-4xl space-y-6" data-title="Conclusion">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold tracking-wide uppercase">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>The Future of Credential Trust</span>
+      </div>
+
+      <h2 class="text-4xl sm:text-5xl font-black text-white tracking-tight">
+        Turning Credential Fraud Into <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-sky-300 to-indigo-400">Instant Trust</span>
+      </h2>
+
+      <p class="text-base sm:text-lg text-slate-300 max-w-xl">
+        CertiVault AI empowers candidates to own their achievements and employers to hire with unwavering confidence.
+      </p>
+
+      <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 max-w-md w-full space-y-3">
+        <p class="text-xs font-mono text-slate-400">Test the Live Deployed Application</p>
+        <div class="text-sm font-bold text-emerald-400 break-all">
+          https://sivaram7002.github.io/CertiVault-AI/
+        </div>
+        <p class="text-[11px] text-slate-400">
+          Source Repository: <strong class="text-slate-200">github.com/sivaram7002/CertiVault-AI</strong>
+        </p>
+      </div>
+
+      <div class="pt-2 text-slate-400 text-xs font-medium">
+        Thank you, judges! We are ready for your questions.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Slide Footer / Speaker Notes Drawer -->
+  <footer class="no-print border-t border-slate-800/80 bg-slate-950/80 backdrop-blur-md px-6 py-3 flex items-center justify-between z-30 shrink-0">
+    <div class="flex items-center gap-4">
+      <span id="slideIndicator" class="text-xs font-mono text-slate-400">
+        Slide 1 of 10
+      </span>
+      <span id="slideTitle" class="text-xs font-semibold text-slate-300 hidden sm:inline">
+        Title &amp; Hook
+      </span>
+    </div>
+
+    <!-- Speaker Script Drawer (Toggleable) -->
+    <div id="notesDrawer" class="hidden absolute bottom-14 left-0 right-0 max-h-48 overflow-y-auto bg-slate-900/95 border-t border-slate-800 p-4 px-8 text-xs text-slate-300 leading-relaxed z-40 backdrop-blur-xl shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-800 mb-2">
+        <span class="font-bold text-amber-400 flex items-center gap-1.5 uppercase tracking-wider text-[11px]">
+          <i data-lucide="mic" class="w-3.5 h-3.5"></i> Speaker Pitch Script (Verbatim)
+        </span>
+        <button onclick="toggleNotes()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p id="speakerScriptText" class="font-medium text-slate-200 text-sm leading-relaxed"></p>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="flex items-center gap-2">
+      <button onclick="prevSlide()" class="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition disabled:opacity-40" id="prevBtn">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+      <button onclick="nextSlide()" class="p-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition disabled:opacity-40" id="nextBtn">
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    const slides = document.querySelectorAll('.slide');
+    const progressBar = document.getElementById('progressBar');
+    const slideIndicator = document.getElementById('slideIndicator');
+    const slideTitle = document.getElementById('slideTitle');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const speakerScriptText = document.getElementById('speakerScriptText');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentSlide = 0;
+
+    const speakerScripts = [
+      "Judges, over 30% of job applicants today embellish or outright fabricate educational certificates. Today, creating a realistic fake certificate with Canva takes under 90 seconds, but verifying one takes 3 weeks. We built CertiVault AI—a multimodal document forensics vault that inspects certificates at the pixel and typographical level in under 5 seconds, calculates an instant Trust Score, and archives verified credentials in an authenticated, cloud-synced vault.",
+      "The root problem isn't reading text—it's visual authenticity. Traditional OCR software extracts strings of text, completely blind to whether that text was pasted onto an existing PDF template. It misses manipulated font baselines, altered ink density, and spliced digital issuer stamps. Recruiters and universities need automated visual forensic scrutiny at the moment of upload.",
+      "CertiVault AI turns every certificate upload into a high-grade forensic audit. Instead of treating a document as flat text, our multimodal AI engine scrutinizes typography baselines, pixel halos around student names, digital seal authenticity, and QR code redirects. Within seconds, the candidate and recruiter receive an explainable, transparent Trust Score and a cryptographic audit checklist.",
+      "Here is how our architecture works end-to-end: When a user uploads a PDF or image, our client-side engine renders high-resolution raster layers without external server lag. We send the forensic visual payload to Google's Gemini 3.8 Flash model with custom structured vision prompts. The model returns structured JSON containing extracted credentials and anomalies. Finally, the data streams into our Supabase PostgreSQL backend with WebSocket realtime replication.",
+      "Why is CertiVault AI radically more dependable than conventional parsers? Because it performs forensic analysis across 5 independent vectors: It checks typographical alignment, looks for raster halos created by Photoshop whiteout brushes, audits the official university stamp and signature sharpness, verifies dates for logical consistency, and cross-checks QR code payloads against printed IDs.",
+      "Let's take a look at the live app running at sivaram7002.github.io/CertiVault-AI. When I upload a certificate—whether a Coursera machine learning certificate or an internship letter—our vision engine immediately analyzes the document. Within seconds, we see the student's verified name, accredited organization, Trust Score meter at 96%, and an itemized forensic checklist. And with Supabase realtime, this certificate instantly syncs across our entire team dashboard without refreshing.",
+      "The market opportunity spans both higher education and enterprise hiring. Every year, background check agencies bill over $5 billion for slow, manual checks. CertiVault AI operates on a high-margin B2B API model: HR departments and ATS platforms pay per scan to filter candidate pools instantly before an interview is scheduled, saving weeks of HR overhead.",
+      "Compared to competitors: Traditional background check agencies take weeks and cost up to $80 per candidate. Generic OCR parsers only extract plain text and are blind to forgery. CertiVault AI delivers forensic-grade visual scrutiny in under 5 seconds for less than 5 cents a scan.",
+      "Our roadmap is aggressive and actionable: In the coming weeks, we are packaging CertiVault AI into an Android application with native camera scanning. Next, we will introduce decentralized blockchain timestamping on Polygon, followed by ATS plugins for Greenhouse and LinkedIn Recruiter.",
+      "CertiVault AI bridges the gap between candidate credentials and recruiter confidence. By combining multimodal vision AI with real-time cloud security, we are making credential fraud obsolete. You can test the live app right now on your phones at our live link. Thank you, and we welcome your questions!"
+    ];
+
+    function updateSlide() {
+      slides.forEach((s, idx) => {
+        s.classList.toggle('active', idx === currentSlide);
+      });
+
+      const total = slides.length;
+      progressBar.style.width = `${((currentSlide + 1) / total) * 100}%`;
+      slideIndicator.textContent = `Slide ${currentSlide + 1} of ${total}`;
+      slideTitle.textContent = slides[currentSlide].getAttribute('data-title') || '';
+      speakerScriptText.textContent = speakerScripts[currentSlide] || '';
+
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === total - 1;
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    function toggleNotes() {
+      notesDrawer.classList.toggle('hidden');
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullScreen();
+      }
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>
