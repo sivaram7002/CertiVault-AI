@@ -139,7 +139,7 @@ export default function Navbar({
                 <div className="w-4 h-4 rounded-full bg-sky-500/15 text-sky-400 flex items-center justify-center">
                   <User className="w-2.5 h-2.5" />
                 </div>
-                <span className="hidden sm:inline">Login (OTP)</span>
+                <span className="hidden sm:inline">Google / Login</span>
                 <span className="sm:hidden">Login</span>
               </>
             )}

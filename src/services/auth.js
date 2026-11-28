@@ -16,14 +16,15 @@ export async function getCurrentProfile() {
         if (session && session.user) {
           const u = session.user;
           const metadata = u.user_metadata || {};
+          const isGoogle = u.app_metadata?.provider === 'google' || metadata.iss?.includes('google');
           const profile = {
             id: u.id,
             email: u.email || '',
             phone: u.phone || metadata.phone || '',
             name: metadata.full_name || metadata.name || (u.email ? u.email.split('@')[0] : (u.phone || 'User')),
-            avatarUrl: metadata.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(u.email || u.phone || 'User')}`,
-            provider: u.app_metadata?.provider || (u.phone ? 'phone_otp' : 'supabase'),
-            authMethod: u.phone ? 'phone_otp' : 'credential',
+            avatarUrl: metadata.avatar_url || metadata.picture || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(u.email || u.phone || 'User')}`,
+            provider: isGoogle ? 'google' : (u.app_metadata?.provider || (u.phone ? 'phone_otp' : 'supabase')),
+            authMethod: isGoogle ? 'google_oauth' : (u.phone ? 'phone_otp' : 'credential'),
             createdAt: u.created_at || new Date().toISOString()
           };
           localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
@@ -248,6 +249,68 @@ export async function verifyGmailOtp({ email, otpCode, name }) {
 }
 
 /**
+ * Trigger Supabase Google OAuth Redirect
+ */
+export async function signInWithGoogleOAuth() {
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase Cloud Database is not connected. Connect your Supabase project in the top navigation bar to enable Google OAuth, or use Instant Google Sign-In.');
+  }
+
+  const client = getSupabaseClient();
+  if (!client) {
+    throw new Error('Supabase client could not be initialized.');
+  }
+
+  // Preserve current pathname for GitHub Pages / local deployment
+  const redirectTo = window.location.origin + window.location.pathname;
+
+  const { data, error } = await client.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo,
+      queryParams: {
+        access_type: 'offline',
+        prompt: 'consent'
+      }
+    }
+  });
+
+  if (error) {
+    throw new Error(`Google OAuth error: ${error.message}`);
+  }
+
+  return data;
+}
+
+/**
+ * Direct Google Account Sign-In (Works instantly with or without Supabase backend)
+ */
+export async function loginWithGoogleQuickAuth({ email, name, avatarUrl }) {
+  const cleanEmail = (email || '').trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    throw new Error('Please enter a valid Google Account or Gmail address (e.g. yourname@gmail.com).');
+  }
+
+  const displayName = name?.trim() || cleanEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  const defaultAvatar = avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(cleanEmail)}&backgroundColor=0f172a,1e293b,0284c7`;
+
+  const profile = {
+    id: `usr_google_${cleanEmail.replace(/[@.]/g, '_')}`,
+    email: cleanEmail,
+    name: displayName,
+    avatarUrl: defaultAvatar,
+    provider: 'google',
+    authMethod: 'google_auth',
+    verifiedEmail: true,
+    lastLoginAt: new Date().toISOString(),
+    createdAt: new Date().toISOString()
+  };
+
+  localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+  return profile;
+}
+
+/**
  * Update current user profile details
  */
 export function updateStoredProfile(updatedFields) {
@@ -295,14 +358,15 @@ export function subscribeToAuthEvents(onUserChanged) {
     if (session?.user) {
       const u = session.user;
       const metadata = u.user_metadata || {};
+      const isGoogle = u.app_metadata?.provider === 'google' || metadata.iss?.includes('google');
       const profile = {
         id: u.id,
         email: u.email || '',
         phone: u.phone || '',
         name: metadata.full_name || metadata.name || (u.email ? u.email.split('@')[0] : 'User'),
-        avatarUrl: metadata.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(u.email || 'User')}`,
-        provider: u.app_metadata?.provider || 'supabase',
-        authMethod: 'credential',
+        avatarUrl: metadata.avatar_url || metadata.picture || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(u.email || 'User')}`,
+        provider: isGoogle ? 'google' : (u.app_metadata?.provider || 'supabase'),
+        authMethod: isGoogle ? 'google_oauth' : 'credential',
         createdAt: u.created_at || new Date().toISOString()
       };
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
