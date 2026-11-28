@@ -257,17 +257,16 @@ export default function App() {
                   <span>Forensic Document Vision Active</span>
                 </div>
 
-                <button
-                  onClick={() => setIsSupabaseOpen(true)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition ${
+                <div
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold cursor-default select-none ${
                     hasCloudDb 
-                      ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20' 
-                      : 'bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300' 
+                      : 'bg-slate-900 border border-slate-800 text-slate-300'
                   }`}
                 >
                   <Database className={`w-3.5 h-3.5 ${hasCloudDb ? 'text-emerald-400' : 'text-slate-400'}`} />
-                  <span>{hasCloudDb ? 'Supabase Database Connected' : 'Storage: Local Vault (Click to connect Supabase)'}</span>
-                </button>
+                  <span>{hasCloudDb ? 'Supabase Database Connected' : 'Storage: Local Vault'}</span>
+                </div>
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-100 tracking-tight">
                 Academic &amp; Professional Credential Repository

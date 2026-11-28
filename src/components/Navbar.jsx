@@ -74,16 +74,15 @@ export default function Navbar({
 
         {/* Right side controls */}
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Supabase Database Status Pill */}
-          <button
-            onClick={onOpenSupabase}
-            title={hasSupabase ? (realtimeConnected ? "Supabase Cloud Database • Realtime Active" : "Supabase Cloud Database Connected") : "Configure Supabase Cloud Database"}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 border border-slate-800 hover:border-slate-700 transition group"
+          {/* Supabase Database Status Display (Locked) */}
+          <div
+            title={hasSupabase ? (realtimeConnected ? "Supabase Cloud Database • Realtime Active" : "Supabase Cloud Database Connected") : "Supabase Cloud Database"}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900/90 border border-slate-800/90 shadow-sm cursor-default select-none"
           >
             <span className={`w-2 h-2 rounded-full ${hasSupabase ? (realtimeConnected ? 'bg-emerald-400 shadow-[0_0_8px_#10b981] animate-pulse' : 'bg-emerald-400 shadow-[0_0_8px_#10b981]') : 'bg-slate-500'}`} />
-            <Database className={`w-3.5 h-3.5 ${hasSupabase ? 'text-emerald-400' : 'text-slate-400'} group-hover:text-emerald-400 transition`} />
+            <Database className={`w-3.5 h-3.5 ${hasSupabase ? 'text-emerald-400' : 'text-slate-400'}`} />
             <span className="hidden md:inline text-slate-300">
-              {hasSupabase ? (realtimeConnected ? 'Realtime DB' : 'Supabase DB') : 'Connect DB'}
+              {hasSupabase ? (realtimeConnected ? 'Realtime DB' : 'Supabase DB') : 'Supabase DB'}
             </span>
             <span className="md:hidden text-slate-300">
               {hasSupabase ? (realtimeConnected ? 'Live' : 'Supabase') : 'DB'}
@@ -91,23 +90,22 @@ export default function Navbar({
             {hasSupabase && (
               <Zap className={`w-3 h-3 ${realtimeConnected ? 'text-amber-400 fill-amber-400' : 'text-slate-500'}`} />
             )}
-          </button>
+          </div>
 
-          {/* API Key Status Pill */}
-          <button
-            onClick={onOpenApiKey}
-            title="Configure Google Gemini Vision AI"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 border border-slate-800 hover:border-slate-700 transition group"
+          {/* Gemini AI Engine Status Display (Locked) */}
+          <div
+            title={`Google Gemini Vision AI • ${activeModel} Active`}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900/90 border border-slate-800/90 shadow-sm cursor-default select-none"
           >
-            <span className={`w-2 h-2 rounded-full ${hasApiKey ? 'bg-emerald-400 shadow-[0_0_8px_#10b981]' : 'bg-amber-400 shadow-[0_0_8px_#f59e0b]'}`} />
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" />
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
             <span className="hidden md:inline text-slate-300">
-              {hasApiKey ? `${activeModel}` : 'Built-in Engine'}
+              {activeModel}
             </span>
             <span className="md:hidden text-slate-300">
-              {hasApiKey ? 'AI Ready' : 'Built-in'}
+              Gemini AI
             </span>
-            <Key className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-400 transition" />
-          </button>
+          </div>
 
           {/* User Profile / Gmail Sign In Pill */}
           <button
