@@ -78,8 +78,8 @@ export function getStoredSupabaseConfig() {
   const localUrl = localStorage.getItem(STORAGE_KEY_URL);
   const localKey = localStorage.getItem(STORAGE_KEY_KEY);
 
-  const envUrl = import.meta.env.VITE_SUPABASE_URL;
-  const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  const envUrl = import.meta.env.VITE_SUPABASE_URL || 'https://gibshdomtzplafeqfeqh.supabase.co';
+  const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_gLReSK7PCqFMFDobjs_hFg_nI_vMbmE';
 
   return {
     url: (localUrl || envUrl || '').trim(),
