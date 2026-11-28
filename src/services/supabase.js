@@ -69,6 +69,78 @@ BEGIN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.certificates;
   END IF;
 END $$;
+
+-- 5. Create User Profiles Table for storing user account details
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id TEXT PRIMARY KEY,
+  email TEXT,
+  name TEXT,
+  phone TEXT,
+  avatar_url TEXT,
+  provider TEXT DEFAULT 'email',
+  auth_method TEXT DEFAULT 'otp',
+  role TEXT DEFAULT 'user',
+  metadata JSONB DEFAULT '{}'::jsonb,
+  last_login_at TIMESTAMPTZ DEFAULT NOW(),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 6. Enable Row Level Security (RLS) on Profiles
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read access on profiles" ON public.profiles;
+CREATE POLICY "Allow public read access on profiles" ON public.profiles FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Allow public insert access on profiles" ON public.profiles;
+CREATE POLICY "Allow public insert access on profiles" ON public.profiles FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow public update access on profiles" ON public.profiles;
+CREATE POLICY "Allow public update access on profiles" ON public.profiles FOR UPDATE USING (true);
+
+DROP POLICY IF EXISTS "Allow public delete access on profiles" ON public.profiles;
+CREATE POLICY "Allow public delete access on profiles" ON public.profiles FOR DELETE USING (true);
+
+-- 7. Enable Realtime Replication for Profiles
+ALTER TABLE public.profiles REPLICA IDENTITY FULL;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_tables 
+    WHERE pubname = 'supabase_realtime' AND tablename = 'profiles'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.profiles;
+  END IF;
+END $$;
+
+-- 8. Auto-Sync Trigger: automatically sync new Supabase Auth users to public.profiles
+CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.profiles (id, email, name, avatar_url, provider, created_at, updated_at)
+  VALUES (
+    new.id::text,
+    new.email,
+    COALESCE(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    COALESCE(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture', ''),
+    COALESCE(new.raw_app_meta_data->>'provider', 'supabase'),
+    new.created_at,
+    NOW()
+  )
+  ON CONFLICT (id) DO UPDATE SET
+    email = EXCLUDED.email,
+    name = COALESCE(EXCLUDED.name, public.profiles.name),
+    avatar_url = COALESCE(EXCLUDED.avatar_url, public.profiles.avatar_url),
+    last_login_at = NOW(),
+    updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT OR UPDATE ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();
 `;
 
 /**
@@ -490,4 +562,99 @@ export function subscribeToRealtimeCertificates(onReaction, onStatusChange) {
       realtimeChannel = null;
     }
   };
+}
+
+/**
+ * Convert frontend user profile object to Supabase database row
+ */
+export function toSupabaseProfileRow(profile) {
+  if (!profile) return null;
+  return {
+    id: profile.id,
+    email: (profile.email || '').toLowerCase().trim(),
+    name: profile.name || 'User',
+    phone: (profile.phone || '').trim(),
+    avatar_url: profile.avatarUrl || '',
+    provider: profile.provider || 'email',
+    auth_method: profile.authMethod || 'otp',
+    role: profile.role || 'user',
+    metadata: {
+      verified_email: Boolean(profile.verifiedEmail),
+      verified_phone: Boolean(profile.verifiedPhone),
+      auth_provider: profile.provider,
+      ...(profile.metadata || {})
+    },
+    last_login_at: profile.lastLoginAt || new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  };
+}
+
+/**
+ * Synchronize and upsert user profile into Supabase public.profiles table
+ */
+export async function syncUserProfileToSupabase(profile) {
+  if (!profile || !profile.id) return null;
+  if (!isSupabaseConfigured()) return null;
+
+  const client = getSupabaseClient();
+  if (!client) return null;
+
+  try {
+    const row = toSupabaseProfileRow(profile);
+    const { data, error } = await client
+      .from('profiles')
+      .upsert(row, { onConflict: 'id' })
+      .select()
+      .maybeSingle();
+
+    if (error) {
+      // Non-fatal if table has not been created yet in Supabase
+      console.warn('Notice: Supabase profiles sync note:', error.message);
+      return null;
+    }
+
+    console.log('✅ User profile synced to Supabase profiles table:', profile.email || profile.id);
+    return data;
+  } catch (err) {
+    console.warn('Error syncing profile to Supabase:', err);
+    return null;
+  }
+}
+
+/**
+ * Fetch a user profile from Supabase by user ID or email
+ */
+export async function fetchUserProfileFromSupabase(identifier) {
+  if (!identifier || !isSupabaseConfigured()) return null;
+
+  const client = getSupabaseClient();
+  if (!client) return null;
+
+  try {
+    const cleanId = identifier.trim();
+    const query = cleanId.includes('@') 
+      ? client.from('profiles').select('*').eq('email', cleanId.toLowerCase()).maybeSingle()
+      : client.from('profiles').select('*').eq('id', cleanId).maybeSingle();
+
+    const { data, error } = await query;
+    if (error || !data) return null;
+
+    return {
+      id: data.id,
+      email: data.email,
+      name: data.name,
+      phone: data.phone,
+      avatarUrl: data.avatar_url,
+      provider: data.provider,
+      authMethod: data.auth_method,
+      role: data.role,
+      verifiedEmail: data.metadata?.verified_email ?? Boolean(data.email),
+      verifiedPhone: data.metadata?.verified_phone ?? Boolean(data.phone),
+      lastLoginAt: data.last_login_at,
+      createdAt: data.created_at
+    };
+  } catch (err) {
+    console.warn('Error fetching profile from Supabase:', err);
+    return null;
+  }
 }

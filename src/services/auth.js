@@ -1,4 +1,4 @@
-import { getSupabaseClient, isSupabaseConfigured } from './supabase';
+import { getSupabaseClient, isSupabaseConfigured, syncUserProfileToSupabase } from './supabase';
 
 const PROFILE_STORAGE_KEY = 'certivault_user_profile';
 const PENDING_OTP_KEY = 'certivault_pending_otp';
@@ -28,6 +28,7 @@ export async function getCurrentProfile() {
             createdAt: u.created_at || new Date().toISOString()
           };
           localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+          syncUserProfileToSupabase(profile).catch(() => {});
           return profile;
         }
       }
@@ -40,7 +41,9 @@ export async function getCurrentProfile() {
   try {
     const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const profile = JSON.parse(raw);
+      syncUserProfileToSupabase(profile).catch(() => {});
+      return profile;
     }
   } catch (e) {
     console.error('Failed reading local profile:', e);
@@ -136,6 +139,7 @@ export async function verifyPhoneOtp({ phone, otpCode, name }) {
   };
 
   localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+  syncUserProfileToSupabase(profile).catch(() => {});
   return profile;
 }
 
@@ -249,6 +253,7 @@ export async function verifyGmailOtp({ email, otpCode, name }) {
     };
 
     localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    syncUserProfileToSupabase(profile).catch(() => {});
     return profile;
   }
 
@@ -314,6 +319,7 @@ export async function loginWithGoogleQuickAuth({ email, name, avatarUrl }) {
   };
 
   localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+  syncUserProfileToSupabase(profile).catch(() => {});
   return profile;
 }
 
@@ -325,6 +331,7 @@ export function updateStoredProfile(updatedFields) {
     const existing = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || '{}');
     const merged = { ...existing, ...updatedFields };
     localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(merged));
+    syncUserProfileToSupabase(merged).catch(() => {});
     return merged;
   } catch (e) {
     console.error('Failed updating profile:', e);
@@ -377,6 +384,7 @@ export function subscribeToAuthEvents(onUserChanged) {
         createdAt: u.created_at || new Date().toISOString()
       };
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+      syncUserProfileToSupabase(profile).catch(() => {});
       onUserChanged(profile);
     } else if (event === 'SIGNED_OUT') {
       localStorage.removeItem(PROFILE_STORAGE_KEY);
