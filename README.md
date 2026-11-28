@@ -1,6 +1,6 @@
 # CertiVault AI 🛡️
 
-**CertiVault AI** is a dark-themed, responsive Course & Internship Certificate Vault with AI-powered multimodal metadata extraction and forensic fraud detection powered by **Google Gemini 2.5 Flash** (`gemini-2.5-flash`).
+**CertiVault AI** is a dark-themed, responsive Course & Internship Certificate Vault with AI-powered multimodal metadata extraction and forensic fraud detection powered by **Google Gemini 3.8 Flash** (`gemini-3.8-flash`).
 
 🌐 **Live Public App:** **[https://sivaram7002.github.io/CertiVault-AI/](https://sivaram7002.github.io/CertiVault-AI/)**  
 📦 **GitHub Repository:** **[https://github.com/sivaram7002/CertiVault-AI](https://github.com/sivaram7002/CertiVault-AI)**
@@ -143,4 +143,4 @@ CREATE POLICY "Allow public delete access" ON public.certificates FOR DELETE USI
 - **Icons**: Lucide React
 - **Animations & Effects**: Canvas Confetti, Laser Scanning CSS
 - **Database & Storage**: Supabase (PostgreSQL Cloud DB) with automatic IndexedDB & LocalStorage offline fallback
-- **AI Model**: Google Gemini API (`gemini-2.5-flash` with Multimodal Vision & structured JSON `responseSchema`)
+- **AI Model**: Google Gemini API (`gemini-3.8-flash` with Multimodal Vision & structured JSON `responseSchema`)

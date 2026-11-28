@@ -56,7 +56,8 @@ export default function InspectionModal({ certificate, isOpen, onClose, onUpdate
 
   const handleRescan = async () => {
     setIsRescanning(true);
-    setRescanNotice('Re-analyzing document visual layers with Gemini 2.5 Flash...');
+    const activeModel = getStoredModel();
+    setRescanNotice(`Re-analyzing document visual layers with ${activeModel}...`);
     try {
       // Re-scan QR code
       await runQrScan(certificate.fileData);

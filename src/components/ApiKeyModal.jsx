@@ -20,7 +20,7 @@ import {
 
 export default function ApiKeyModal({ isOpen, onClose }) {
   const [apiKey, setApiKey] = useState('');
-  const [model, setModel] = useState('gemini-2.5-flash');
+  const [model, setModel] = useState('gemini-3.8-flash');
   const [testing, setTesting] = useState(false);
   const [testStatus, setTestStatus] = useState(null); // { success: boolean, message: string }
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -117,7 +117,7 @@ export default function ApiKeyModal({ isOpen, onClose }) {
                 Multimodal Vision Powered by Google Gemini
               </p>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                CertiVault AI uses <code className="text-emerald-400 font-mono">gemini-2.5-flash</code> for instantaneous OCR extraction and forensic pixel inspection. You can grab a free API key from Google AI Studio.
+                CertiVault AI uses <code className="text-emerald-400 font-mono">gemini-3.8-flash</code> for instantaneous OCR extraction and forensic pixel inspection. You can grab a free API key from Google AI Studio.
               </p>
               <a
                 href="https://aistudio.google.com/app/apikey"
@@ -141,9 +141,10 @@ export default function ApiKeyModal({ isOpen, onClose }) {
               onChange={(e) => setModel(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
             >
-              <option value="gemini-2.5-flash">gemini-2.5-flash (Fastest &amp; Recommended for Multimodal)</option>
-              <option value="gemini-1.5-flash">gemini-1.5-flash (Standard Multimodal)</option>
-              <option value="gemini-1.5-pro">gemini-1.5-pro (High-Precision Reasoning)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Latest &amp; Recommended — Flagship Multimodal)</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash (Fast Multimodal Reasoning)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra-Fast Lightweight Extraction)</option>
+              <option value="gemini-3.1-pro">gemini-3.1-pro (Deep Precision Reasoning)</option>
             </select>
           </div>
 

@@ -255,7 +255,7 @@ export default function UploadModal({ isOpen, onClose, onSave, onOpenApiKeyModal
               <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
                 Deposit &amp; Forensic AI Scan
                 <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                  Gemini 2.5 Flash
+                  {getStoredModel()}
                 </span>
               </h2>
               <p className="text-xs text-slate-400">

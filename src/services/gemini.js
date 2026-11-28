@@ -1,6 +1,6 @@
 import { runClientOcr, extractNameFromFileName } from './ocrExtractor';
 
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3.8-flash';
 
 // Retrieve stored API key or environment variable
 export function getStoredApiKey() {
@@ -16,7 +16,12 @@ export function saveStoredApiKey(key) {
 }
 
 export function getStoredModel() {
-  return localStorage.getItem('certivault_gemini_model') || DEFAULT_MODEL;
+  const stored = localStorage.getItem('certivault_gemini_model');
+  // Auto-migrate legacy 1.5/2.5 models to current flagship Gemini 3.8 Flash
+  if (!stored || stored.startsWith('gemini-2.5') || stored.startsWith('gemini-1.5')) {
+    return DEFAULT_MODEL;
+  }
+  return stored;
 }
 
 export function saveStoredModel(model) {
@@ -135,7 +140,6 @@ Return ONLY a valid JSON object matching the requested schema.
       }
     ],
     generationConfig: {
-      temperature: 0.1,
       responseMimeType: "application/json",
       responseSchema: {
         type: "OBJECT",

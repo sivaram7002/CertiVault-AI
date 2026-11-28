@@ -432,7 +432,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-4 text-[11px] text-slate-400">
-            <span>Powered by Gemini 2.5 Flash Vision</span>
+            <span>Powered by Gemini 3.8 Flash Vision</span>
             <span>•</span>
             <span>Supabase Cloud Database &amp; Local Vault</span>
           </div>
