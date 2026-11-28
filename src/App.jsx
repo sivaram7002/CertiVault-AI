@@ -479,6 +479,10 @@ export default function App() {
         user={userProfile}
         onUserChange={setUserProfile}
         certificates={certificates}
+        onOpenSupabase={() => {
+          setIsProfileOpen(false);
+          setIsSupabaseOpen(true);
+        }}
       />
 
       {/* Floating Supabase Realtime Reaction Toast */}

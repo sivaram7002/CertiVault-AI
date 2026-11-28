@@ -140,7 +140,7 @@ export async function verifyPhoneOtp({ phone, otpCode, name }) {
 }
 
 /**
- * 3. Send OTP for Gmail + Password Login
+ * 3. Send Realtime Live OTP Directly to Gmail
  */
 export async function sendGmailPasswordOtp({ email, password, name }) {
   const cleanEmail = (email || '').trim().toLowerCase();
@@ -148,43 +148,50 @@ export async function sendGmailPasswordOtp({ email, password, name }) {
     throw new Error('Please enter a valid Gmail address (e.g. yourname@gmail.com).');
   }
 
-  if (!password || password.length < 6) {
-    throw new Error('Password must be at least 6 characters long for secure vault access.');
+  // Realtime Live OTP via Supabase Auth
+  if (!isSupabaseConfigured()) {
+    throw new Error('To generate and send real-time OTP emails to your Gmail inbox, please connect your Supabase Cloud Database first (click "Connect DB" in the top bar). Supabase includes built-in live email delivery.');
   }
 
-  const otpCode = generateRandomOtp();
+  const client = getSupabaseClient();
+  if (!client) {
+    throw new Error('Supabase client is not available. Please verify your Supabase configuration.');
+  }
+
+  // Call Supabase live OTP email service
+  const { data, error } = await client.auth.signInWithOtp({
+    email: cleanEmail,
+    options: {
+      shouldCreateUser: true
+    }
+  });
+
+  if (error) {
+    const errorMsg = error.message?.toLowerCase() || '';
+    if (errorMsg.includes('rate limit')) {
+      throw new Error('Supabase email rate limit exceeded. Please wait a minute or use the "Continue with Google" button above.');
+    }
+    throw new Error(`Failed to dispatch live OTP to ${cleanEmail}: ${error.message}`);
+  }
+
   const pendingData = {
     target: cleanEmail,
-    password: password,
     name: name?.trim() || '',
-    type: 'email',
-    code: otpCode,
+    type: 'supabase_email_otp',
     expiresAt: Date.now() + 5 * 60 * 1000
   };
   localStorage.setItem(PENDING_OTP_KEY, JSON.stringify(pendingData));
 
-  // Try Supabase Email OTP if configured
-  if (isSupabaseConfigured()) {
-    try {
-      const client = getSupabaseClient();
-      if (client) {
-        await client.auth.signInWithOtp({ email: cleanEmail });
-      }
-    } catch (e) {
-      console.info('Supabase email OTP fallback to built-in secure OTP engine.');
-    }
-  }
-
   return {
     success: true,
     target: cleanEmail,
-    code: otpCode,
+    sentToGmail: true,
     expiresIn: 300
   };
 }
 
 /**
- * 4. Verify Gmail OTP and Log In
+ * 4. Verify Realtime Gmail OTP and Log In
  */
 export async function verifyGmailOtp({ email, otpCode, name }) {
   const cleanEmail = (email || '').trim().toLowerCase();
@@ -201,51 +208,51 @@ export async function verifyGmailOtp({ email, otpCode, name }) {
     throw new Error('Verification code has expired. Please request a new code.');
   }
 
-  if (pending.target !== cleanEmail || pending.code !== otpCode.trim()) {
-    throw new Error('Incorrect OTP code. Please enter the 6-digit code correctly.');
+  if (pending.target !== cleanEmail) {
+    throw new Error(`OTP code was sent to ${pending.target}, not ${cleanEmail}.`);
   }
 
-  const resolvedName = name?.trim() || pending.name || cleanEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-  const avatarUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(resolvedName)}&backgroundColor=0f172a,1e293b,0284c7`;
-
-  // Also attempt Supabase sign up / sign in in the background
-  if (isSupabaseConfigured() && pending.password) {
-    try {
-      const client = getSupabaseClient();
-      if (client) {
-        const { error } = await client.auth.signInWithPassword({
-          email: cleanEmail,
-          password: pending.password
-        });
-        if (error && error.message?.toLowerCase().includes('invalid login')) {
-          await client.auth.signUp({
-            email: cleanEmail,
-            password: pending.password,
-            options: { data: { full_name: resolvedName } }
-          });
-        }
-      }
-    } catch (e) {
-      console.warn('Supabase auth sync note:', e.message);
+  // 1. Verify Realtime OTP via Supabase Auth
+  if (isSupabaseConfigured()) {
+    const client = getSupabaseClient();
+    if (!client) {
+      throw new Error('Supabase client not initialized.');
     }
+
+    const { data, error } = await client.auth.verifyOtp({
+      email: cleanEmail,
+      token: otpCode.trim(),
+      type: 'email'
+    });
+
+    if (error) {
+      throw new Error(`Invalid or expired OTP code from your Gmail (${error.message}). Please check the latest 6-digit code received in your inbox.`);
+    }
+
+    const u = data.user;
+    const metadata = u?.user_metadata || {};
+    const resolvedName = name?.trim() || pending.name || metadata.full_name || metadata.name || cleanEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    const avatarUrl = metadata.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(resolvedName)}&backgroundColor=0f172a,1e293b,0284c7`;
+
+    localStorage.removeItem(PENDING_OTP_KEY);
+
+    const profile = {
+      id: u?.id || `usr_${cleanEmail.replace(/[@.]/g, '_')}`,
+      email: cleanEmail,
+      name: resolvedName,
+      avatarUrl,
+      provider: cleanEmail.endsWith('@gmail.com') ? 'gmail' : 'email',
+      authMethod: 'supabase_email_otp',
+      verifiedEmail: true,
+      lastLoginAt: new Date().toISOString(),
+      createdAt: u?.created_at || new Date().toISOString()
+    };
+
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    return profile;
   }
 
-  localStorage.removeItem(PENDING_OTP_KEY);
-
-  const profile = {
-    id: `usr_${cleanEmail.replace(/[@.]/g, '_')}`,
-    email: cleanEmail,
-    name: resolvedName,
-    avatarUrl,
-    provider: cleanEmail.endsWith('@gmail.com') ? 'gmail' : 'email',
-    authMethod: 'gmail_password_otp',
-    verifiedEmail: true,
-    lastLoginAt: new Date().toISOString(),
-    createdAt: new Date().toISOString()
-  };
-
-  localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-  return profile;
+  throw new Error('Supabase is not configured to verify live OTP.');
 }
 
 /**

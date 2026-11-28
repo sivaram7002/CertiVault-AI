@@ -16,7 +16,8 @@ import {
   KeyRound,
   ArrowRight,
   RotateCcw,
-  ExternalLink
+  ExternalLink,
+  Database
 } from 'lucide-react';
 import { 
   signInWithGoogleOAuth,
@@ -35,7 +36,8 @@ export default function ProfileModal({
   onClose, 
   user, 
   onUserChange,
-  certificates = [] 
+  certificates = [],
+  onOpenSupabase
 }) {
   // Method: 'phone' | 'gmail'
   const [authMethod, setAuthMethod] = useState('phone');
@@ -96,11 +98,12 @@ export default function ProfileModal({
         setCountdown(300);
         setSuccessMessage(`OTP sent to ${res.target}! Enter the 6-digit code below.`);
       } else {
-        const res = await sendGmailPasswordOtp({ email, password, name });
-        setSimulatedOtpNotice(res.code);
+        await sendGmailPasswordOtp({ email, password, name });
+        // Never set a simulated code for Gmail OTP: real-time live email sent to Gmail
+        setSimulatedOtpNotice(null);
         setStep('otp');
         setCountdown(300);
-        setSuccessMessage(`Verification OTP sent to ${res.target}! Enter code to confirm.`);
+        setSuccessMessage(`Live OTP code sent to ${email}! Please check your Gmail inbox.`);
       }
     } catch (err) {
       setErrorMessage(err.message || 'Failed to send OTP code.');
@@ -538,7 +541,7 @@ export default function ProfileModal({
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    <Mail className="w-3.5 h-3.5 text-red-400" /> Gmail + Password
+                    <Mail className="w-3.5 h-3.5 text-red-400" /> Gmail + Realtime OTP
                   </button>
                 </div>
               )}
@@ -558,22 +561,22 @@ export default function ProfileModal({
                 </div>
               )}
 
-              {/* Simulated OTP floating confirmation alert */}
-              {simulatedOtpNotice && step === 'otp' && (
-                <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/15 to-indigo-500/15 border border-amber-500/30 flex items-center justify-between gap-3 text-xs">
-                  <div>
-                    <span className="font-semibold text-amber-300 block">OTP Code Sent</span>
-                    <span className="font-mono text-base font-black text-slate-100 tracking-widest">{simulatedOtpNotice}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleAutoFillOtp}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition"
-                  >
-                    Auto-Fill OTP
-                  </button>
-                </div>
-              )}
+                  {/* Simulated OTP banner (for Phone OTP simulation only) */}
+                  {simulatedOtpNotice && authMethod === 'phone' && step === 'otp' && (
+                    <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/15 to-indigo-500/15 border border-amber-500/30 flex items-center justify-between gap-3 text-xs">
+                      <div>
+                        <span className="font-semibold text-amber-300 block">Phone Demo OTP Code</span>
+                        <span className="font-mono text-base font-black text-slate-100 tracking-widest">{simulatedOtpNotice}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAutoFillOtp}
+                        className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition"
+                      >
+                        Auto-Fill
+                      </button>
+                    </div>
+                  )}
 
               {/* ========================================================
                   STEP 1: INPUT CREDENTIALS
@@ -620,7 +623,7 @@ export default function ProfileModal({
                       </div>
                     </div>
                   ) : (
-                    /* Gmail + Password Inputs */
+                    /* Gmail Inputs */
                     <div className="space-y-3">
                       <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-slate-300">Gmail Address *</label>
@@ -640,34 +643,6 @@ export default function ProfileModal({
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
-                          <span>Password *</span>
-                          <span className="text-[10px] text-slate-500">Min. 6 characters</span>
-                        </label>
-                        <div className="relative">
-                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                            <Lock className="w-4 h-4 text-amber-400" />
-                          </div>
-                          <input
-                            type={showPassword ? 'text' : 'password'}
-                            required
-                            minLength={6}
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="••••••••"
-                            className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-10 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500 transition"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(p => !p)}
-                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300"
-                          >
-                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-slate-300">Candidate Name (Optional)</label>
                         <div className="relative">
                           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
@@ -682,32 +657,55 @@ export default function ProfileModal({
                           />
                         </div>
                       </div>
+
+                      {!isSupabaseConfigured() && (
+                        <div className="p-3.5 rounded-2xl bg-amber-950/20 border border-amber-800/40 text-xs text-amber-300 space-y-2">
+                          <div className="flex items-center gap-2 font-semibold text-amber-200">
+                            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                            <span>Supabase Connection Needed for Live Gmail Delivery</span>
+                          </div>
+                          <p className="text-[11px] text-slate-400 leading-relaxed">
+                            To send real-time OTP emails directly to your Gmail inbox, connect your Supabase project (it includes free built-in email delivery).
+                          </p>
+                          {onOpenSupabase && (
+                            <button
+                              type="button"
+                              onClick={onOpenSupabase}
+                              className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition inline-flex items-center gap-1.5"
+                            >
+                              <Database className="w-3.5 h-3.5" />
+                              <span>Connect Supabase Now</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
 
                   <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 space-y-1">
                     <span className="font-semibold text-slate-300 flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Two-Factor OTP Required
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Real-time Email Verification
                     </span>
                     <p className="text-slate-500 leading-snug">
-                      To ensure your documents remain 100% private and inaccessible to anyone else, an OTP code confirmation will be required.
+                      A live 6-digit verification code will be dispatched directly to your inbox to authenticate and unlock your private vault.
                     </p>
                   </div>
 
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-600 hover:to-sky-600 text-white font-bold text-xs shadow-lg shadow-indigo-500/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-indigo-600 hover:from-red-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-red-500/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {loading ? (
                       <>
                         <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>Generating OTP Code...</span>
+                        <span>Sending Live OTP to Gmail...</span>
                       </>
                     ) : (
                       <>
-                        <span>Send 6-Digit OTP Confirmation</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <Mail className="w-4 h-4" />
+                        <span>Send Live OTP to Gmail</span>
+                        <ArrowRight className="w-4 h-4 ml-1" />
                       </>
                     )}
                   </button>
@@ -720,16 +718,27 @@ export default function ProfileModal({
               {step === 'otp' && (
                 <form onSubmit={handleVerifyOtp} className="space-y-4 animate-in fade-in">
                   <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-center space-y-2">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/30 mx-auto flex items-center justify-center text-indigo-400">
-                      <KeyRound className="w-5 h-5 text-indigo-400" />
+                    <div className={`w-10 h-10 rounded-xl mx-auto flex items-center justify-center ${
+                      authMethod === 'gmail' 
+                        ? 'bg-red-500/10 border border-red-500/30 text-red-400' 
+                        : 'bg-indigo-500/10 border border-indigo-500/30 text-indigo-400'
+                    }`}>
+                      {authMethod === 'gmail' ? <Mail className="w-5 h-5 text-red-400" /> : <KeyRound className="w-5 h-5 text-indigo-400" />}
                     </div>
-                    <h3 className="text-xs font-bold text-slate-200">Enter OTP Confirmation</h3>
+                    <h3 className="text-xs font-bold text-slate-100">
+                      {authMethod === 'gmail' ? 'Live OTP Sent to Gmail' : 'Enter Phone Verification Code'}
+                    </h3>
                     <p className="text-[11px] text-slate-400">
-                      A 6-digit confirmation code was dispatched for{' '}
-                      <strong className="text-slate-200 font-mono">
-                        {authMethod === 'phone' ? phoneNumber : email}
-                      </strong>
+                      {authMethod === 'gmail' 
+                        ? <>A live 6-digit verification code was emailed directly to <strong className="text-slate-100 font-mono">{email}</strong></> 
+                        : <>Verification code dispatched to <strong className="text-slate-100 font-mono">{phoneNumber}</strong></>
+                      }
                     </p>
+                    {authMethod === 'gmail' && (
+                      <p className="text-[10px] text-slate-500">
+                        Please check your Gmail inbox (or spam/promotions tab), copy the 6-digit code, and enter it below.
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-1.5">
